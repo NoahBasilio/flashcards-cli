@@ -37,9 +37,15 @@ fn main() {
         match user_input.trim() {
             "1" => add_card(&mut cards),
             "2" => list_cards(&cards),
-            "3" => println!("Placeholder"),
+            "3" => {
+                let quiz_score = quiz_cards(&cards);
+                if quiz_score == -1 {
+                    println!("The deck of flashcards is empty.\nPlease add some flashcards before quizzing yourself.\n");
+                }
+            },
             "4" => {
                 println!("Thank you for using Flashcard CLI!");
+                clear_terminal();
                 break;
             },
             _ => {
@@ -50,11 +56,13 @@ fn main() {
     }
 }
 
+// literally just clears the terminal
 fn clear_terminal() {
     print!("\x1B[2J\x1B[1;1H");
     io::stdout().flush().expect("failed to flush stdout");
 }
 
+// adds a card to the deck of cards that is used throughout the whole program.
 fn add_card(card_deck: &mut Vec<Flashcard>) {
     clear_terminal();
     println!("\n\nWhat is the question?");
@@ -81,6 +89,7 @@ fn add_card(card_deck: &mut Vec<Flashcard>) {
     clear_terminal();
 }
 
+// lists every card in the main flashcard deck
 fn list_cards(card_deck: &Vec<Flashcard>) {
     clear_terminal();
     if card_deck.is_empty() {
@@ -99,4 +108,47 @@ fn list_cards(card_deck: &Vec<Flashcard>) {
             clear_terminal();
         }
     }
+}
+
+fn quiz_cards(card_deck: &Vec<Flashcard>) -> i32 {
+    clear_terminal();
+    if card_deck.is_empty() {
+        return -1;
+    } 
+    
+    let mut score = 0;
+    let mut q_count = 0;
+    for card in card_deck {
+        q_count += 1;
+        println!("\n\n===============");
+        println!("Question #{} of {}", q_count, card_deck.len());
+        println!("Question: {}", card.question);
+        println!("===============\n");
+
+        println!("What is the answer to this flashcard?");
+
+        print!("> ");
+        io::stdout().flush().expect("failed to flush stdout");
+
+        let mut quiz_answer = String::new();
+
+        io::stdin()
+            .read_line(&mut quiz_answer)
+            .expect("failed to read line");
+        
+        if quiz_answer.trim().eq_ignore_ascii_case(&card.answer) {
+            score += 1;
+            println!("\nCorrect!");
+        } else {
+            println!("\nIncorrect. The answer is: {}", card.answer);
+        }
+        if q_count == card_deck.len() {
+            println!("You got {} out of {} questions right!", score, card_deck.len());
+        }
+        println!("-- Enter: next --");
+        let _ = io::stdin().read_line(&mut String::new());
+        clear_terminal();
+        
+    }
+    score
 }
