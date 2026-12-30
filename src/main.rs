@@ -48,13 +48,13 @@ fn main() {
                 }
             },
             "4" => {
-                println!("Thank you for using Flashcard CLI!");
                 clear_terminal();
+                println!("Thank you for using Flashcard CLI!");
                 break;
             },
             _ => {
-                println!("That is not a valid option.");
                 clear_terminal();
+                println!("\n\nThat is not a valid option.");
             },
         }
     }
@@ -89,12 +89,23 @@ fn add_card(card_deck: &mut Vec<Flashcard>) {
         .read_line(&mut card_answer)
         .expect("failed to read line");
 
-    card_deck.push(Flashcard::new(card_question.trim().to_string(), card_answer.trim().to_string()));
     clear_terminal();
+    if card_answer.trim().is_empty() && card_question.trim().is_empty() {
+        println!("\nYou cannot create an empty flashcard.");
+    } else if card_question.trim().is_empty() {
+        println!("\nPlease provide a question.");
+    } else if card_answer.trim().is_empty() {
+        println!("\nPlease provide an answer.");
+    } else {
+        card_deck.push(Flashcard::new(
+            card_question.trim().to_string(), 
+            card_answer.trim().to_string(),
+        ));
+    }
 }
 
 // lists every card in the main flashcard deck
-fn list_cards(card_deck: &Vec<Flashcard>) -> i32 {
+fn list_cards(card_deck: &[Flashcard]) -> i32 {
     clear_terminal();
     
     if card_deck.is_empty() {
@@ -115,7 +126,7 @@ fn list_cards(card_deck: &Vec<Flashcard>) -> i32 {
     return 0;
 }
 
-fn quiz_cards(card_deck: &Vec<Flashcard>) -> i32 {
+fn quiz_cards(card_deck: &[Flashcard]) -> i32 {
     clear_terminal();
     if card_deck.is_empty() {
         return -1;
@@ -155,5 +166,5 @@ fn quiz_cards(card_deck: &Vec<Flashcard>) -> i32 {
         clear_terminal();
         
     }
-    score
+    return score;
 }
