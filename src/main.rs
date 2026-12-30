@@ -36,11 +36,15 @@ fn main() {
     
         match user_input.trim() {
             "1" => add_card(&mut cards),
-            "2" => list_cards(&cards),
+            "2" => {
+                if list_cards(&cards) == -1 {
+                    println!("\nThe deck of flashcards is empty.\nPlease add some flashcards before listing them.");
+                }
+            },
             "3" => {
                 let quiz_score = quiz_cards(&cards);
                 if quiz_score == -1 {
-                    println!("The deck of flashcards is empty.\nPlease add some flashcards before quizzing yourself.\n");
+                    println!("\nThe deck of flashcards is empty.\nPlease add some flashcards before quizzing yourself.");
                 }
             },
             "4" => {
@@ -90,24 +94,25 @@ fn add_card(card_deck: &mut Vec<Flashcard>) {
 }
 
 // lists every card in the main flashcard deck
-fn list_cards(card_deck: &Vec<Flashcard>) {
+fn list_cards(card_deck: &Vec<Flashcard>) -> i32 {
     clear_terminal();
+    
     if card_deck.is_empty() {
-        return;
-    } else {
-        let mut count = 0;
-        for card in card_deck {
-            count += 1;
-            println!("\n\n===============");
-            println!("Flashcard #{} of {}\n", count, card_deck.len());
-            println!("Q: {}", card.question);
-            println!("A: {}", card.answer);
-            println!("===============");
-            println!("-- Enter: next --");
-            let _ = io::stdin().read_line(&mut String::new());
-            clear_terminal();
-        }
+        return -1;
     }
+
+    for (index, card) in card_deck.iter().enumerate() {
+        println!("\n\n===============");
+        println!("Flashcard #{} of {}\n", index + 1, card_deck.len());
+        println!("Q: {}", card.question);
+        println!("A: {}", card.answer);
+        println!("===============");
+        println!("-- Enter: next --");
+        let _ = io::stdin().read_line(&mut String::new());
+        clear_terminal();
+    }
+
+    return 0;
 }
 
 fn quiz_cards(card_deck: &Vec<Flashcard>) -> i32 {
