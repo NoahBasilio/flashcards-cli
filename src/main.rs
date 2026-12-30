@@ -1,6 +1,8 @@
-use std::{io::{self, Write}};
+use std::{io::{self, Write}, path::PathBuf};
 use colored::Colorize;
+use serde::{Deserialize, Serialize};
 
+#[derive(Serialize, Deserialize)]
 struct Flashcard {
     question: String,
     answer: String,
@@ -13,8 +15,9 @@ impl Flashcard {
 }
 
 fn main() {
+    let deck_path = dirs::data_dir().expect("failed to find data directory").join("flashcards").join("deck.json");
     clear_terminal();
-    let mut cards: Vec<Flashcard> = Vec::new();
+    let mut cards = load_cards(&deck_path);
     loop {
         println!("\n========================");
         println!("| {} |", "Terminal Flashcards!".green().bold());
@@ -28,7 +31,10 @@ fn main() {
         let user_input = prompt();
     
         match user_input.as_str() {
-            "1" => add_card(&mut cards),
+            "1" => {
+                add_card(&mut cards);
+                save_cards(&cards, &deck_path);
+            }
             "2" => {
                 if !list_cards(&cards) {
                     println!("\nThis deck of flashcards is {}.\nPlease add some flashcards before listing them.", "empty".red().bold());
@@ -41,7 +47,8 @@ fn main() {
             },
             "4" => {
                 clear_terminal();
-                println!("\nThank you for using Flashcard CLI!");
+                println!("\n{}", "Thank you for using Flashcard CLI!".green().bold().underline());
+                save_cards(&cards, &deck_path);
                 break;
             },
             _ => {
@@ -149,4 +156,20 @@ fn prompt() -> String {
         .expect("failed to read line");
 
     return s.trim().to_string();
+}
+
+fn save_cards(card_deck: &[Flashcard], deck_path: &PathBuf) {
+    let deck_data = serde_json::to_string_pretty(card_deck).expect("Failed to serialize flashcards.");
+    std::fs::create_dir_all(deck_path.parent().unwrap()).expect("failed to create directory.");
+    std::fs::write(deck_path, deck_data).expect("Failed to read deck data.");
+}
+
+fn load_cards(deck_path: &PathBuf) -> Vec<Flashcard> {
+    let deck_data = std::fs::read_to_string(deck_path);
+    match deck_data {
+        Ok(contents) => {
+            serde_json::from_str(&contents).expect("failed to parse deck.json")
+        }
+        Err(_) => Vec::new(),
+    }   
 }
