@@ -1,4 +1,5 @@
 use std::{io::{self, Write}};
+use colored::Colorize;
 
 struct Flashcard {
     question: String,
@@ -16,12 +17,12 @@ fn main() {
     let mut cards: Vec<Flashcard> = Vec::new();
     loop {
         println!("\n========================");
-        println!("| Terminal Flashcards! |");
+        println!("| {} |", "Terminal Flashcards!".green().bold());
         println!("========================");
         println!("| 1. Add Card          |");
         println!("| 2. List Cards        |");
         println!("| 3. Quiz              |");
-        println!("| 4. Quit              |");
+        println!("| 4. {}              |", "Quit".red());
         println!("========================");
 
         let user_input = prompt();
@@ -30,17 +31,17 @@ fn main() {
             "1" => add_card(&mut cards),
             "2" => {
                 if !list_cards(&cards) {
-                    println!("\nThe deck of flashcards is empty.\nPlease add some flashcards before listing them.");
+                    println!("\nThis deck of flashcards is {}.\nPlease add some flashcards before listing them.", "empty".red().bold());
                 }
             },
             "3" => {
                 if let None = quiz_cards(&cards) {
-                    println!("\nThe deck of flashcards is empty.\nPlease add some flashcards before quizzing yourself.");
+                    println!("\nThis deck of flashcards is {}.\nPlease add some flashcards before quizzing yourself.", "empty".red().bold());
                 }
             },
             "4" => {
                 clear_terminal();
-                println!("Thank you for using Flashcard CLI!");
+                println!("\nThank you for using Flashcard CLI!");
                 break;
             },
             _ => {
@@ -95,7 +96,7 @@ fn list_cards(card_deck: &[Flashcard]) -> bool {
         println!("Q: {}", card.question);
         println!("A: {}", card.answer);
         println!("===============");
-        println!("-- Enter: next --");
+        println!("{}", "-- Enter: next --".dimmed().bold());
         let _ = io::stdin().read_line(&mut String::new());
         clear_terminal();
     }
@@ -122,14 +123,14 @@ fn quiz_cards(card_deck: &[Flashcard]) -> Option<usize> {
         
         if quiz_answer.eq_ignore_ascii_case(&card.answer) {
             score += 1;
-            println!("\nCorrect!");
+            println!("\n{}", "Correct!".green().bold());
         } else {
-            println!("\nIncorrect. The answer is: {}", card.answer);
+            println!("\n{} The answer is: {}", "Incorrect.".red().bold(), card.answer.green());
         }
         if index + 1 == card_deck.len() {
             println!("You got {} out of {} questions right!", score, card_deck.len());
         }
-        println!("-- Enter: next --");
+        println!("{}", "-- Enter: next --".dimmed().bold());
         let _ = io::stdin().read_line(&mut String::new());
         clear_terminal();
         
@@ -138,7 +139,7 @@ fn quiz_cards(card_deck: &[Flashcard]) -> Option<usize> {
 }
 
 fn prompt() -> String {
-    print!("> ");
+    print!("{} ", ">".dimmed().bold());
     io::stdout().flush().expect("failed to flush stdout");
 
     let mut s = String::new();
