@@ -1,4 +1,4 @@
-use std::io::{self, Write};
+use std::{io::{self, Write}};
 
 struct Flashcard {
     question: String,
@@ -24,26 +24,17 @@ fn main() {
         println!("| 4. Quit              |");
         println!("========================");
 
-        print!("> ");
-        io::stdout().flush().expect("failed to flush stdout");
-
-        let mut user_input = String::new();
-
-        
-        io::stdin()
-        .read_line(&mut user_input)
-        .expect("failed to read line");
+        let user_input = prompt();
     
-        match user_input.trim() {
+        match user_input.as_str() {
             "1" => add_card(&mut cards),
             "2" => {
-                if list_cards(&cards) == -1 {
+                if !list_cards(&cards) {
                     println!("\nThe deck of flashcards is empty.\nPlease add some flashcards before listing them.");
                 }
             },
             "3" => {
-                let quiz_score = quiz_cards(&cards);
-                if quiz_score == -1 {
+                if let None = quiz_cards(&cards) {
                     println!("\nThe deck of flashcards is empty.\nPlease add some flashcards before quizzing yourself.");
                 }
             },
@@ -70,46 +61,32 @@ fn clear_terminal() {
 fn add_card(card_deck: &mut Vec<Flashcard>) {
     clear_terminal();
     println!("\n\nWhat is the question?");
-    print!("> ");
-    io::stdout().flush().expect("failed to flush stdout");
-
-    let mut card_question = String::new();
-
-    io::stdin()
-        .read_line(&mut card_question)
-        .expect("failed to read line");
+    let card_question = prompt();
 
     println!("\nWhat is the answer?");
-    print!("> ");
-    io::stdout().flush().expect("failed to flush stdout");
-
-    let mut card_answer = String::new();
-
-    io::stdin()
-        .read_line(&mut card_answer)
-        .expect("failed to read line");
+    let card_answer = prompt();
 
     clear_terminal();
-    if card_answer.trim().is_empty() && card_question.trim().is_empty() {
+    if card_answer.is_empty() && card_question.is_empty() {
         println!("\nYou cannot create an empty flashcard.");
-    } else if card_question.trim().is_empty() {
+    } else if card_question.is_empty() {
         println!("\nPlease provide a question.");
-    } else if card_answer.trim().is_empty() {
+    } else if card_answer.is_empty() {
         println!("\nPlease provide an answer.");
     } else {
         card_deck.push(Flashcard::new(
-            card_question.trim().to_string(), 
-            card_answer.trim().to_string(),
+            card_question.to_string(), 
+            card_answer.to_string(),
         ));
     }
 }
 
 // lists every card in the main flashcard deck
-fn list_cards(card_deck: &[Flashcard]) -> i32 {
+fn list_cards(card_deck: &[Flashcard]) -> bool {
     clear_terminal();
     
     if card_deck.is_empty() {
-        return -1;
+        return false;
     }
 
     for (index, card) in card_deck.iter().enumerate() {
@@ -123,42 +100,33 @@ fn list_cards(card_deck: &[Flashcard]) -> i32 {
         clear_terminal();
     }
 
-    return 0;
+    return true;
 }
 
-fn quiz_cards(card_deck: &[Flashcard]) -> i32 {
+fn quiz_cards(card_deck: &[Flashcard]) -> Option<usize> {
     clear_terminal();
     if card_deck.is_empty() {
-        return -1;
+        return None;
     } 
     
     let mut score = 0;
-    let mut q_count = 0;
-    for card in card_deck {
-        q_count += 1;
+    for (index, card) in card_deck.iter().enumerate() {
         println!("\n\n===============");
-        println!("Question #{} of {}", q_count, card_deck.len());
+        println!("Question #{} of {}", index + 1, card_deck.len());
         println!("Question: {}", card.question);
         println!("===============\n");
 
         println!("What is the answer to this flashcard?");
 
-        print!("> ");
-        io::stdout().flush().expect("failed to flush stdout");
-
-        let mut quiz_answer = String::new();
-
-        io::stdin()
-            .read_line(&mut quiz_answer)
-            .expect("failed to read line");
+        let quiz_answer = prompt();
         
-        if quiz_answer.trim().eq_ignore_ascii_case(&card.answer) {
+        if quiz_answer.eq_ignore_ascii_case(&card.answer) {
             score += 1;
             println!("\nCorrect!");
         } else {
             println!("\nIncorrect. The answer is: {}", card.answer);
         }
-        if q_count == card_deck.len() {
+        if index + 1 == card_deck.len() {
             println!("You got {} out of {} questions right!", score, card_deck.len());
         }
         println!("-- Enter: next --");
@@ -166,5 +134,18 @@ fn quiz_cards(card_deck: &[Flashcard]) -> i32 {
         clear_terminal();
         
     }
-    return score;
+    return Some(score);
+}
+
+fn prompt() -> String {
+    print!("> ");
+    io::stdout().flush().expect("failed to flush stdout");
+
+    let mut s = String::new();
+
+    io::stdin()
+        .read_line(&mut s)
+        .expect("failed to read line");
+
+    return s.trim().to_string();
 }
